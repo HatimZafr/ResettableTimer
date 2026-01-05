@@ -1,0 +1,127 @@
+{
+  "name": "Resettable Timer - Notification Delay",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Notification Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "type",
+              "value": "new_message"
+            },
+            {
+              "name": "priority",
+              "value": "normal"
+            },
+            {
+              "name": "message",
+              "value": "You have a new message"
+            }
+          ]
+        }
+      },
+      "name": "Create Notification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "duration": 15,
+        "durationUnit": "seconds",
+        "autoReset": true,
+        "waitForFirstInput": false,
+        "stopOnEmptyInput": false,
+        "maxRestarts": 0,
+        "minWaitBetweenRestarts": 0,
+        "timerMode": "oneshot",
+        "outputOptions": {
+          "onStart": false,
+          "onRestart": false,
+          "onComplete": true,
+          "includeCountdownInfo": true,
+          "preserveLastInput": true
+        },
+        "inputDataField": "notification"
+      },
+      "name": "Debounce Timer (15 seconds)",
+      "type": "resettableTimer",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 15 seconds have passed without new notifications\n// This is the final notification to send\nconsole.log('Sending aggregated notification');\nconsole.log('Delay duration:', $json._timer.duration, 'ms');\nconsole.log('Total restarts:', $json._timer.restartCount);\n\nreturn {\n  json: {\n    message: 'You have pending notifications',\n    count: $json._timer.restartCount + 1,\n    lastNotification: $json.notification,\n    delayedAt: new Date().toISOString(),\n    timerInfo: $json._timer\n  }\n};"
+      },
+      "name": "Prepare Aggregated Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "channelId": "your-channel-id",
+        "text": "=You have {{$json.count}} pending notification(s)\n\nLast message: {{$json.lastNotification.message}}",
+        "otherOptions": {}
+      },
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [1050, 300]
+    }
+  ],
+  "connections": {
+    "Notification Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Notification": {
+      "main": [
+        [
+          {
+            "node": "Debounce Timer (15 seconds)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Debounce Timer (15 seconds)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Aggregated Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Aggregated Notification": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

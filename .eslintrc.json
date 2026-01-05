@@ -1,0 +1,11 @@
+{
+  "extends": ["plugin:n8n-nodes-base/nodes"],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    "n8n-nodes-base/node-class-description-outputs-wrong-for-trigger": "off",
+    "n8n-nodes-base/node-param-default-name-wrong-for-node-param-type-label": "off"
+  }
+}

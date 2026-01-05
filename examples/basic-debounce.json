@@ -1,0 +1,97 @@
+{
+  "name": "Resettable Timer - Basic Debounce",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "message",
+              "value": "Hello World"
+            }
+          ]
+        }
+      },
+      "name": "Set Input Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "duration": 5,
+        "durationUnit": "seconds",
+        "autoReset": true,
+        "waitForFirstInput": false,
+        "stopOnEmptyInput": false,
+        "maxRestarts": 0,
+        "minWaitBetweenRestarts": 0,
+        "timerMode": "oneshot",
+        "outputOptions": {
+          "onStart": true,
+          "onRestart": true,
+          "onComplete": true,
+          "includeCountdownInfo": true,
+          "preserveLastInput": true
+        },
+        "inputDataField": "data"
+      },
+      "name": "Resettable Timer",
+      "type": "resettableTimer",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// View the output and timer information\nconsole.log('Event:', $json._timer?.event);\nconsole.log('Restart Count:', $json._timer?.restartCount);\nconsole.log('Remaining Time:', $json._timer?.remainingTime);\nconsole.log('Data:', $json);\n\nreturn { json: $json };"
+      },
+      "name": "Process Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Input Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Input Data": {
+      "main": [
+        [
+          {
+            "node": "Resettable Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resettable Timer": {
+      "main": [
+        [
+          {
+            "node": "Process Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

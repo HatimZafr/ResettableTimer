@@ -1,0 +1,51 @@
+{
+  "name": "n8n-nodes-resettabletimer",
+  "version": "1.0.0",
+  "description": "A timer node with auto-reset on new input",
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/ukkasyahahmad/n8n-nodes-resettabletimer#readme",
+  "author": {
+    "name": "ukkasyahahmad"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ukkasyahahmad/n8n-nodes-resettabletimer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ukkasyahahmad/n8n-nodes-resettabletimer/issues"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "format": "prettier nodes/** --write",
+    "lint": "eslint nodes package.json",
+    "lint:fix": "eslint nodes package.json --fix",
+    "prepublishOnly": "npm run build && npm run lint -s"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nVersion": ">=1.0.0",
+    "credentials": [],
+    "nodes": [
+      "dist/nodes/ResettableTimer/ResettableTimer.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.0.0",
+    "eslint-plugin-n8n-nodes-base": "^1.0.0",
+    "n8n-workflow": "*",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "n8n-workflow": "*"
+  }
+}

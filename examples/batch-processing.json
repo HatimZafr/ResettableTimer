@@ -1,0 +1,128 @@
+{
+  "name": "Resettable Timer - Batch Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "name": "Incoming Data Stream",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Simulate incoming data\nconst items = [];\nfor (let i = 0; i < 3; i++) {\n  items.push({\n    json: {\n      id: Math.random().toString(36).substr(2, 9),\n      timestamp: new Date().toISOString(),\n      data: `Sample data ${i + 1}`\n    }\n  });\n}\nreturn items;"
+      },
+      "name": "Generate Sample Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "duration": 10,
+        "durationUnit": "seconds",
+        "autoReset": true,
+        "waitForFirstInput": false,
+        "stopOnEmptyInput": false,
+        "maxRestarts": 0,
+        "minWaitBetweenRestarts": 0,
+        "timerMode": "oneshot",
+        "outputOptions": {
+          "onStart": false,
+          "onRestart": false,
+          "onComplete": true,
+          "includeCountdownInfo": true,
+          "preserveLastInput": true
+        },
+        "inputDataField": "data"
+      },
+      "name": "Batch Timer (10 seconds)",
+      "type": "resettableTimer",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// This is called when 10 seconds have passed without new data\n// All collected data during this period is in the last input\nconsole.log('Batch complete. Items collected:', $json.data?.length || 'single item');\n\nreturn {\n  json: {\n    batchId: Math.random().toString(36).substr(2, 9),\n    batchSize: 1,\n    data: $json.data,\n    collectedAt: new Date().toISOString(),\n    timerInfo: $json._timer\n  }\n};"
+      },
+      "name": "Process Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "your-google-sheet-id"
+        },
+        "sheetName": "Sheet1",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1050, 300]
+    }
+  ],
+  "connections": {
+    "Incoming Data Stream": {
+      "main": [
+        [
+          {
+            "node": "Generate Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Sample Data": {
+      "main": [
+        [
+          {
+            "node": "Batch Timer (10 seconds)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Timer (10 seconds)": {
+      "main": [
+        [
+          {
+            "node": "Process Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Batch": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

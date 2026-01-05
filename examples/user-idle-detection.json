@@ -1,0 +1,155 @@
+{
+  "name": "Resettable Timer - User Idle Detection",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Simulated User Activity Stream",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300],
+      "webhookId": "idle-detection-sim"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "userId",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "action",
+              "value": "click"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      },
+      "name": "Create Activity Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "duration": 10,
+        "durationUnit": "seconds",
+        "autoReset": true,
+        "waitForFirstInput": true,
+        "stopOnEmptyInput": false,
+        "maxRestarts": 0,
+        "minWaitBetweenRestarts": 0,
+        "timerMode": "oneshot",
+        "outputOptions": {
+          "onStart": false,
+          "onRestart": false,
+          "onComplete": true,
+          "includeCountdownInfo": true,
+          "preserveLastInput": true
+        },
+        "inputDataField": "lastActivity"
+      },
+      "name": "Idle Timer (10 seconds)",
+      "type": "resettableTimer",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// User has been idle for 10 seconds\nconsole.log('User idle detected!');\nconsole.log('Last activity:', $json.lastActivity);\n\nreturn {\n  json: {\n    message: 'User has been idle for 10 seconds',\n    userId: $json.lastActivity.userId,\n    lastAction: $json.lastActivity.action,\n    lastActionTime: $json.lastActivity.timestamp,\n    idleSince: $json._timer.lastResetTime\n  }\n};"
+      },
+      "name": "Process Idle Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "subject",
+              "value": "Idle Alert: {{$json.userId}}"
+            },
+            {
+              "name": "body",
+              "value": "User has been idle for 10 seconds.\nLast action: {{$json.lastAction}} at {{$json.lastActionTime}}"
+            }
+          ]
+        }
+      },
+      "name": "Prepare Notification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {},
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Simulated User Activity Stream": {
+      "main": [
+        [
+          {
+            "node": "Create Activity Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Activity Event": {
+      "main": [
+        [
+          {
+            "node": "Idle Timer (10 seconds)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idle Timer (10 seconds)": {
+      "main": [
+        [
+          {
+            "node": "Process Idle Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Idle Event": {
+      "main": [
+        [
+          {
+            "node": "Prepare Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Notification": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
